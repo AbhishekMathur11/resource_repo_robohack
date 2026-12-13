@@ -1,0 +1,77 @@
+# Open-sided cell: posts and a rail, camera looks in from -Y.
+# Stripes are visual only so a dropped part does not trip on them.
+parts:
+  - name: stripe_west
+    shape: cuboid
+    size: [0.06, 1.50, 0.004]
+    position: [-0.45, 0.0, 0.004]
+    material: safety_yellow
+    color: [0.93, 0.72, 0.08]
+    kinematic: true
+    collision: false
+    mass: 0.2
+  - name: stripe_east
+    shape: cuboid
+    size: [0.06, 1.50, 0.004]
+    position: [1.45, 0.0, 0.004]
+    material: safety_yellow
+    color: [0.93, 0.72, 0.08]
+    kinematic: true
+    collision: false
+    mass: 0.2
+  - name: post_nw
+    shape: cuboid
+    size: [0.04, 0.04, 1.50]
+    position: [-0.50, 0.75, 0.75]
+    material: painted_steel
+    color: [0.18, 0.20, 0.22]
+    kinematic: true
+    mass: 8.0
+  - name: post_ne
+    shape: cuboid
+    size: [0.04, 0.04, 1.50]
+    position: [1.50, 0.75, 0.75]
+    material: painted_steel
+    color: [0.18, 0.20, 0.22]
+    kinematic: true
+    mass: 8.0
+  - name: post_se
+    shape: cuboid
+    size: [0.04, 0.04, 1.50]
+    position: [1.50, -0.75, 0.75]
+    material: painted_steel
+    color: [0.18, 0.20, 0.22]
+    kinematic: true
+    mass: 8.0
+  - name: post_sw
+    shape: cuboid
+    size: [0.04, 0.04, 1.50]
+    position: [-0.50, -0.75, 0.75]
+    material: painted_steel
+    color: [0.18, 0.20, 0.22]
+    kinematic: true
+    mass: 8.0
+  - name: rail_north
+    shape: cuboid
+    size: [2.00, 0.025, 0.025]
+    position: [0.50, 0.75, 1.35]
+    material: safety_yellow
+    color: [0.93, 0.72, 0.08]
+    kinematic: true
+    mass: 2.0
+  - name: rail_east
+    shape: cuboid
+    size: [0.025, 1.50, 0.025]
+    position: [1.50, 0.0, 1.35]
+    material: safety_yellow
+    color: [0.93, 0.72, 0.08]
+    kinematic: true
+    mass: 1.5
+  - name: rail_west
+    shape: cuboid
+    size: [0.025, 1.50, 0.025]
+    position: [-0.50, 0.0, 1.35]
+    material: safety_yellow
+    color: [0.93, 0.72, 0.08]
+    kinematic: true
+    mass: 1.5

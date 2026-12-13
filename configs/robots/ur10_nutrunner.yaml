@@ -1,0 +1,50 @@
+# UR10e (UR10 if that USD is all the install has). Payload covers a right-angle
+# nutrunner; the Franka does not. Socket origin is the nose, 90 mm out along
+# wrist_3 +Z, which is the flange axis on the Universal Robots USD.
+description: UR10e with a right-angle magnetic socket.
+asset: ur10e
+fallback_asset: ur10
+ee_body: wrist_3_link
+arm_joints: shoulder_.*|elbow_joint|wrist_.*
+arm_joint_order:
+  - shoulder_pan_joint
+  - shoulder_lift_joint
+  - elbow_joint
+  - wrist_1_joint
+  - wrist_2_joint
+  - wrist_3_joint
+gripper_joints: null
+base_pos: [0.0, 0.0, 0.75]
+base_rot: [0.0, 0.0, 0.0, 1.0]
+disable_gravity: true
+solver_position_iterations: 32
+max_depenetration_velocity: 5.0
+joint_pos:
+  shoulder_pan_joint: 0.0
+  shoulder_lift_joint: -1.35
+  elbow_joint: 1.55
+  wrist_1_joint: -1.75
+  wrist_2_joint: -1.5708
+  wrist_3_joint: 0.0
+tool:
+  name: socket
+  mass: 1.4
+  material: bolt_steel
+  offset_pos: [0.0, 0.0, 0.090]
+  offset_quat: [0.0, 0.0, 0.0, 1.0]
+  contact_offset: 0.0008
+  position: [0.40, 0.0, 1.20]
+  shapes:
+    # 18 mm magnetic socket. Nose (origin) faces the fastener.
+    - type: cylinder
+      name: socket
+      radius: 0.009
+      height: 0.028
+      translate: [0.0, 0.0, -0.014]
+      color: [0.15, 0.15, 0.16]
+    - type: cylinder
+      name: body
+      radius: 0.018
+      height: 0.070
+      translate: [0.0, 0.0, -0.060]
+      color: [0.10, 0.12, 0.14]

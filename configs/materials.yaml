@@ -1,0 +1,63 @@
+# Friction pairs. combine is multiply, so a soft pad on steel stays high.
+# Compliant stiffness is PhysX-only and is what makes the connector seal give.
+combine: multiply
+default: epoxy_floor
+pairs:
+  epoxy_floor:
+    static_friction: 0.70
+    dynamic_friction: 0.55
+    restitution: 0.0
+  painted_steel:
+    static_friction: 0.35
+    dynamic_friction: 0.28
+    restitution: 0.02
+  safety_yellow:
+    static_friction: 0.60
+    dynamic_friction: 0.50
+    restitution: 0.0
+  fr4:
+    static_friction: 0.42
+    dynamic_friction: 0.34
+    restitution: 0.0
+  slot_plastic:
+    static_friction: 0.30
+    dynamic_friction: 0.22
+    restitution: 0.0
+  gold_finger:
+    static_friction: 0.24
+    dynamic_friction: 0.18
+    restitution: 0.0
+  screw_steel:
+    static_friction: 0.45
+    dynamic_friction: 0.34
+    restitution: 0.0
+  zinc_standoff:
+    static_friction: 0.42
+    dynamic_friction: 0.32
+    restitution: 0.0
+  cast_iron:
+    static_friction: 0.58
+    dynamic_friction: 0.46
+    restitution: 0.01
+  bearing_steel:
+    static_friction: 0.50
+    dynamic_friction: 0.40
+    restitution: 0.0
+  bolt_steel:
+    static_friction: 0.48
+    dynamic_friction: 0.36
+    restitution: 0.0
+  silicone_pad:
+    static_friction: 0.95
+    dynamic_friction: 0.82
+    restitution: 0.0
+  pa66:
+    static_friction: 0.34
+    dynamic_friction: 0.26
+    restitution: 0.0
+  nitrile_seal:
+    static_friction: 0.88
+    dynamic_friction: 0.75
+    restitution: 0.0
+    compliant_contact_stiffness: 8000.0
+    compliant_contact_damping: 180.0

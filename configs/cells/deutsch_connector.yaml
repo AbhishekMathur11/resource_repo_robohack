@@ -1,0 +1,200 @@
+# Firewall harness station. A sealed 12-pin housing is yawed 25 degrees on a
+# cradle. The Shadow Hand pinches it, rolls the key flat to the shroud, pushes
+# the nose through a nitrile seal, then the thumb slide drives the wedge 8 mm.
+#
+# Shroud clear opening is 30 mm by 22 mm. The nose is 26 mm by 18 mm.
+# The seal material is compliant (8000 N/m) so the last few millimetres give.
+title: Deutsch connector mate on a firewall
+robot: robots/ur10_shadow.yaml
+include:
+  - fixtures/factory_shell.yaml
+notes: >
+  The hand base is fixed to the UR flange. Finger joints are position targets
+  from this file. The housing is a dynamic body; the wedge rides on it until
+  the lock phase slides it in the housing's yawed +Y.
+
+camera:
+  eye: [0.35, -1.45, 1.45]
+  target: [0.75, 0.0, 1.12]
+
+parts:
+  - name: ur_pedestal
+    shape: cuboid
+    size: [0.48, 0.48, 0.80]
+    position: [0.0, 0.0, 0.40]
+    material: painted_steel
+    color: [0.20, 0.22, 0.24]
+    kinematic: true
+    mass: 50.0
+
+  - name: firewall
+    shape: cuboid
+    size: [0.012, 0.46, 0.40]
+    position: [0.98, 0.0, 1.15]
+    material: painted_steel
+    color: [0.35, 0.37, 0.40]
+    kinematic: true
+    mass: 12.0
+    contact_offset: 0.001
+
+  # Entrance at x = 0.890. Opening is width (Y) 30 mm, height (Z) 22 mm.
+  - name: header_shroud
+    shape: aperture
+    axis: x
+    position: [0.900, 0.0, 1.120]
+    opening: [0.030, 0.022]
+    length: 0.020
+    wall: 0.006
+    material: nitrile_seal
+    color: [0.12, 0.12, 0.13]
+    kinematic: true
+    mass: 0.2
+    contact_offset: 0.0005
+    rest_offset: 0.0
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+
+  - name: cradle
+    shape: cuboid
+    size: [0.08, 0.08, 0.012]
+    position: [0.62, 0.06, 1.090]
+    material: painted_steel
+    color: [0.24, 0.26, 0.28]
+    kinematic: true
+    mass: 1.0
+
+  # Starts proud of the housing. Latched to the connector until the lock phase.
+  - name: wedge
+    shape: cuboid
+    size: [0.012, 0.010, 0.006]
+    position: [0.615, 0.075, 1.142]
+    rotation: [0.0, 0.0, 0.2164396, 0.9762960]
+    material: pa66
+    color: [0.85, 0.25, 0.15]
+    kinematic: false
+    mass: 0.004
+    contact_offset: 0.0005
+    linear_damping: 0.3
+    angular_damping: 0.3
+    solver_position_iterations: 24
+    max_depenetration_velocity: 0.6
+
+compounds:
+  # 25 degree yaw about Z. Nose points roughly +X. Body center is the origin.
+  # Nose cross-section 26 x 18 mm, tip at local x = 0.032.
+  - name: connector
+    position: [0.62, 0.06, 1.120]
+    rotation: [0.0, 0.0, 0.2164396, 0.9762960]
+    mass: 0.045
+    material: pa66
+    kinematic: false
+    contact_offset: 0.0005
+    rest_offset: 0.0
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+    linear_damping: 0.25
+    angular_damping: 0.25
+    shapes:
+      - type: cube
+        name: body
+        size: [0.034, 0.042, 0.028]
+        translate: [0.0, 0.0, 0.0]
+        color: [0.14, 0.14, 0.16]
+      - type: cube
+        name: nose
+        size: [0.016, 0.026, 0.018]
+        translate: [0.024, 0.0, 0.0]
+        color: [0.22, 0.22, 0.24]
+      - type: cube
+        name: key_flat
+        size: [0.020, 0.008, 0.006]
+        translate: [0.004, 0.0, 0.016]
+        color: [0.30, 0.30, 0.32]
+
+engagement:
+  connector:
+    type: carry
+    part: connector
+    capture_m: 0.08
+    seat_point: [0.855, 0.0, 1.120]
+    seat_axis: [1.0, 0.0, 0.0]
+    seated_depth_m: 0.012
+  wedge:
+    type: slide
+    part: wedge
+    parent: connector
+    # Parent-local +Y. Converted to world when the lock phase starts,
+    # after square_the_key has yawed the housing square to the shroud.
+    axis: [0.0, 1.0, 0.0]
+    travel_m: 0.008
+    speed_m_s: 0.008
+
+demo:
+  settle_s: 0.8
+  phases:
+    # Wrist +Z along world +X, plus the housing's 25 degree yaw.
+    - name: approach
+      seconds: 2.2
+      ee_pos: [0.48, 0.06, 1.120]
+      ee_quat: [0.153, -0.690, 0.153, 0.690]
+      hand:
+        robot0_FFJ2: 0.0
+        robot0_MFJ2: 0.0
+        robot0_THJ4: 0.2
+      preset: [0.15, -1.15, 1.35, -1.8, -1.5708, 0.4]
+    - name: pinch
+      seconds: 1.6
+      ee_pos: [0.52, 0.06, 1.120]
+      ee_quat: [0.153, -0.690, 0.153, 0.690]
+      carry: [connector]
+      hand:
+        robot0_FFJ3: 0.4
+        robot0_FFJ2: 0.7
+        robot0_MFJ3: 0.4
+        robot0_MFJ2: 0.7
+        robot0_THJ4: 0.7
+        robot0_THJ2: 0.4
+        robot0_THJ1: 0.3
+      preset: [0.1, -1.05, 1.25, -1.85, -1.5708, 0.4]
+    - name: square_the_key
+      seconds: 1.8
+      ee_pos: [0.58, 0.02, 1.120]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      carry: [connector]
+      hand:
+        robot0_FFJ2: 0.7
+        robot0_MFJ2: 0.7
+        robot0_THJ4: 0.7
+        robot0_THJ2: 0.4
+      preset: [0.0, -1.0, 1.2, -1.9, -1.5708, 0.2]
+    - name: insert_nose
+      seconds: 2.6
+      ee_pos: [0.78, 0.0, 1.120]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      carry: [connector]
+      hand:
+        robot0_FFJ2: 0.7
+        robot0_MFJ2: 0.7
+        robot0_THJ4: 0.6
+        robot0_THJ2: 0.35
+      preset: [0.0, -0.85, 1.05, -1.9, -1.5708, 0.0]
+    - name: seat
+      seconds: 1.6
+      ee_pos: [0.86, 0.0, 1.120]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      hand:
+        robot0_FFJ2: 0.3
+        robot0_MFJ2: 0.3
+        robot0_THJ4: 0.4
+      preset: [0.0, -0.7, 0.95, -2.0, -1.5708, 0.0]
+    - name: thumb_lock
+      seconds: 2.0
+      ee_pos: [0.84, 0.0, 1.130]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      slide: [wedge]
+      hand:
+        robot0_THJ4: 1.0
+        robot0_THJ2: 0.5
+        robot0_THJ1: 0.6
+        robot0_THJ0: 0.4
+      preset: [0.0, -0.75, 1.0, -1.95, -1.5708, 0.1]

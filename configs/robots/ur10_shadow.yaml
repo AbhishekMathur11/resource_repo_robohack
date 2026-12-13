@@ -1,0 +1,38 @@
+# UR10e wrist plus a Shadow Dexterous Hand. The hand base is written onto the
+# flange every substep (a rigid adapter, 45 mm). Finger joints stay dynamic.
+# Shadow's authored root quat is the mount orientation in the wrist frame.
+description: UR10e with a Shadow right hand on a 45 mm adapter.
+asset: ur10e
+fallback_asset: ur10
+ee_body: wrist_3_link
+arm_joints: shoulder_.*|elbow_joint|wrist_.*
+arm_joint_order:
+  - shoulder_pan_joint
+  - shoulder_lift_joint
+  - elbow_joint
+  - wrist_1_joint
+  - wrist_2_joint
+  - wrist_3_joint
+gripper_joints: null
+base_pos: [0.0, 0.0, 0.80]
+base_rot: [0.0, 0.0, 0.0, 1.0]
+disable_gravity: true
+solver_position_iterations: 32
+max_depenetration_velocity: 5.0
+joint_pos:
+  shoulder_pan_joint: 0.0
+  shoulder_lift_joint: -1.25
+  elbow_joint: 1.45
+  wrist_1_joint: -1.80
+  wrist_2_joint: -1.5708
+  wrist_3_joint: 0.0
+hand:
+  asset: shadow_hand
+  parent_body: wrist_3_link
+  offset_pos: [0.0, 0.0, 0.045]
+  offset_quat: [0.0, -0.70710678, 0.70710678, 0.0]
+  disable_gravity: true
+  solver_position_iterations: 16
+  max_depenetration_velocity: 1.0
+  base_pos: [0.50, 0.0, 1.20]
+  base_rot: [0.0, -0.70710678, 0.70710678, 0.0]

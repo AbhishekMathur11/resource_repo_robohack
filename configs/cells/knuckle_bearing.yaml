@@ -1,0 +1,322 @@
+# Corner-module station. A knuckle is clamped in a tombstone, bore axis
+# horizontal. The UR presses a 70 mm bearing through a chamfer into a 74 mm
+# square bore (four pads), then drives three M12x1.5 flange bolts down through
+# a retainer shelf.
+#
+# A real wheel-bearing OD is an interference fit in a 72 mm round bore. The
+# square bore is 74 mm so the 120 Hz solver can follow the chamfer. The bolt
+# holes are 14 mm square against a 12 mm shank; the 26 mm flange cannot pass.
+title: Knuckle bearing press and M12 feed
+robot: robots/ur10_nutrunner.yaml
+include:
+  - fixtures/factory_shell.yaml
+physics_override:
+  min_position_iteration_count: 16
+  max_position_iteration_count: 32
+notes: >
+  The bearing is a dynamic cylinder. Once its center is 12 mm into the bore the
+  pose locks so the arm can reorient for the bolts. Each bolt is a pitch
+  constraint, 1.5 mm per turn, driven downward through the retainer.
+
+camera:
+  eye: [1.35, -1.70, 1.45]
+  target: [0.85, 0.0, 1.00]
+
+parts:
+  - name: ur_riser
+    shape: cuboid
+    size: [0.50, 0.50, 0.75]
+    position: [0.0, 0.0, 0.375]
+    material: painted_steel
+    color: [0.20, 0.22, 0.25]
+    kinematic: true
+    mass: 60.0
+
+  - name: tombstone
+    shape: cuboid
+    size: [0.16, 0.28, 1.15]
+    position: [1.08, 0.0, 0.575]
+    material: cast_iron
+    color: [0.22, 0.22, 0.23]
+    kinematic: true
+    mass: 80.0
+
+  # Cavity runs x = 0.962 to 1.000. Entrance is the -X face.
+  - name: knuckle_bore
+    shape: aperture
+    axis: x
+    position: [0.981, 0.0, 1.020]
+    opening: [0.074, 0.074]
+    length: 0.038
+    wall: 0.016
+    material: cast_iron
+    color: [0.30, 0.30, 0.32]
+    kinematic: true
+    mass: 4.0
+    contact_offset: 0.0005
+    rest_offset: 0.0
+    solver_position_iterations: 48
+    max_depenetration_velocity: 0.8
+
+  # Lead-in, 86 mm clear, meeting the bore entrance at x = 0.962.
+  - name: bore_chamfer
+    shape: aperture
+    axis: x
+    position: [0.951, 0.0, 1.020]
+    opening: [0.086, 0.086]
+    length: 0.012
+    wall: 0.012
+    material: cast_iron
+    color: [0.34, 0.34, 0.36]
+    kinematic: true
+    mass: 1.5
+    contact_offset: 0.0008
+    solver_position_iterations: 32
+
+  - name: retainer_shelf
+    shape: cuboid
+    size: [0.10, 0.20, 0.012]
+    position: [0.90, 0.02, 0.860]
+    material: cast_iron
+    color: [0.28, 0.28, 0.30]
+    kinematic: true
+    mass: 3.0
+    contact_offset: 0.001
+
+  - name: bolt_hole_a
+    shape: aperture
+    axis: z
+    position: [0.90, -0.045, 0.860]
+    opening: [0.014, 0.014]
+    length: 0.012
+    wall: 0.008
+    material: cast_iron
+    color: [0.32, 0.32, 0.34]
+    kinematic: true
+    mass: 0.4
+    contact_offset: 0.0005
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+
+  - name: bolt_hole_b
+    shape: aperture
+    axis: z
+    position: [0.90, 0.020, 0.860]
+    opening: [0.014, 0.014]
+    length: 0.012
+    wall: 0.008
+    material: cast_iron
+    color: [0.32, 0.32, 0.34]
+    kinematic: true
+    mass: 0.4
+    contact_offset: 0.0005
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+
+  - name: bolt_hole_c
+    shape: aperture
+    axis: z
+    position: [0.90, 0.085, 0.860]
+    opening: [0.014, 0.014]
+    length: 0.012
+    wall: 0.008
+    material: cast_iron
+    color: [0.32, 0.32, 0.34]
+    kinematic: true
+    mass: 0.4
+    contact_offset: 0.0005
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+
+  - name: step_feeder
+    shape: cuboid
+    size: [0.08, 0.22, 0.04]
+    position: [0.58, 0.36, 0.82]
+    material: painted_steel
+    color: [0.24, 0.26, 0.28]
+    kinematic: true
+    mass: 4.0
+
+compounds:
+  # 70 mm OD, 37 mm wide. Local cylinder axis is Z; the quaternion lays it on X.
+  - name: wheel_bearing
+    position: [0.88, 0.0, 1.020]
+    rotation: [0.0, 0.70710678, 0.0, 0.70710678]
+    mass: 0.72
+    material: bearing_steel
+    kinematic: false
+    contact_offset: 0.0005
+    rest_offset: 0.0
+    solver_position_iterations: 48
+    max_depenetration_velocity: 0.8
+    linear_damping: 0.15
+    angular_damping: 0.15
+    shapes:
+      - type: cylinder
+        name: outer
+        radius: 0.035
+        height: 0.037
+        translate: [0.0, 0.0, 0.0]
+        color: [0.65, 0.66, 0.68]
+      - type: cylinder
+        name: inner
+        radius: 0.018
+        height: 0.040
+        translate: [0.0, 0.0, 0.0]
+        color: [0.45, 0.46, 0.48]
+
+  - name: bolt_a
+    position: [0.58, 0.28, 0.842]
+    rotation: [0.0, 0.0, 0.0, 1.0]
+    mass: 0.075
+    material: bolt_steel
+    kinematic: false
+    contact_offset: 0.0005
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+    linear_damping: 0.25
+    angular_damping: 0.25
+    shapes: &m12
+      - type: cylinder
+        name: shank
+        radius: 0.006
+        height: 0.016
+        translate: [0.0, 0.0, 0.008]
+        color: [0.72, 0.73, 0.75]
+      - type: cylinder
+        name: flange
+        radius: 0.013
+        height: 0.003
+        translate: [0.0, 0.0, 0.0175]
+        color: [0.40, 0.41, 0.43]
+
+  - name: bolt_b
+    position: [0.58, 0.36, 0.842]
+    rotation: [0.0, 0.0, 0.0, 1.0]
+    mass: 0.075
+    material: bolt_steel
+    kinematic: false
+    contact_offset: 0.0005
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+    linear_damping: 0.25
+    angular_damping: 0.25
+    shapes: *m12
+
+  - name: bolt_c
+    position: [0.58, 0.44, 0.842]
+    rotation: [0.0, 0.0, 0.0, 1.0]
+    mass: 0.075
+    material: bolt_steel
+    kinematic: false
+    contact_offset: 0.0005
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+    linear_damping: 0.25
+    angular_damping: 0.25
+    shapes: *m12
+
+engagement:
+  bearing:
+    type: carry
+    part: wheel_bearing
+    capture_m: 0.04
+    seat_point: [0.955, 0.0, 1.020]
+    seat_axis: [1.0, 0.0, 0.0]
+    seated_depth_m: 0.012
+  bolt_a:
+    type: screw
+    part: bolt_a
+    capture_m: 0.03
+    hole_point: [0.90, -0.045, 0.866]
+    hole_axis: [0.0, 0.0, -1.0]
+    hole_capture_m: 0.02
+    pitch_m: 0.0015
+    turns: 8
+    rpm: 90
+    bit_seat_m: 0.03
+  bolt_b:
+    type: screw
+    part: bolt_b
+    capture_m: 0.03
+    hole_point: [0.90, 0.020, 0.866]
+    hole_axis: [0.0, 0.0, -1.0]
+    hole_capture_m: 0.02
+    pitch_m: 0.0015
+    turns: 8
+    rpm: 90
+    bit_seat_m: 0.03
+  bolt_c:
+    type: screw
+    part: bolt_c
+    capture_m: 0.03
+    hole_point: [0.90, 0.085, 0.866]
+    hole_axis: [0.0, 0.0, -1.0]
+    hole_capture_m: 0.02
+    pitch_m: 0.0015
+    turns: 8
+    rpm: 90
+    bit_seat_m: 0.03
+
+demo:
+  settle_s: 0.6
+  phases:
+    # ee_pos is wrist_3. The socket nose is 90 mm further along wrist +Z.
+    - name: reach_bearing
+      seconds: 2.0
+      ee_pos: [0.74, 0.0, 1.020]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      preset: [0.0, -1.1, 1.4, -1.8, -1.5708, 0.0]
+    - name: press_bearing
+      seconds: 2.6
+      ee_pos: [0.78, 0.0, 1.020]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      carry: [bearing]
+      preset: [0.0, -0.9, 1.2, -1.9, -1.5708, 0.0]
+    - name: seat_bearing
+      seconds: 2.2
+      ee_pos: [0.90, 0.0, 1.020]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      carry: [bearing]
+      preset: [0.0, -0.7, 1.0, -2.0, -1.5708, 0.0]
+    - name: above_feeder
+      seconds: 2.0
+      ee_pos: [0.58, 0.28, 1.08]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      preset: [0.55, -1.2, 1.5, -1.9, -1.5708, 0.4]
+    - name: pick_bolt_a
+      seconds: 1.4
+      ee_pos: [0.58, 0.28, 0.95]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      carry: [bolt_a]
+      preset: [0.55, -1.0, 1.45, -2.1, -1.5708, 0.4]
+    - name: drive_bolt_a
+      seconds: 3.5
+      ee_pos: [0.90, -0.045, 0.98]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      drive: [bolt_a]
+      preset: [0.15, -1.05, 1.4, -2.0, -1.5708, 0.2]
+    - name: pick_bolt_b
+      seconds: 1.6
+      ee_pos: [0.58, 0.36, 0.95]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      carry: [bolt_b]
+      preset: [0.6, -1.0, 1.45, -2.1, -1.5708, 0.5]
+    - name: drive_bolt_b
+      seconds: 3.5
+      ee_pos: [0.90, 0.020, 0.98]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      drive: [bolt_b]
+      preset: [0.2, -1.05, 1.4, -2.0, -1.5708, 0.2]
+    - name: pick_bolt_c
+      seconds: 1.6
+      ee_pos: [0.58, 0.44, 0.95]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      carry: [bolt_c]
+      preset: [0.7, -1.0, 1.45, -2.1, -1.5708, 0.6]
+    - name: drive_bolt_c
+      seconds: 3.5
+      ee_pos: [0.90, 0.085, 0.98]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      drive: [bolt_c]
+      preset: [0.25, -1.05, 1.4, -2.0, -1.5708, 0.3]

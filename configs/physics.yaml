@@ -1,0 +1,37 @@
+# Shared PhysX scene. Per-body iteration counts and clearances live on the parts.
+# 120 Hz is the step Isaac Lab's own contact-rich factory tasks use.
+# decimation 2 -> arm and hand commands at 60 Hz.
+# render_hz is the Kit viewport. Physics stays at 120 Hz; the window draws at 30 Hz
+# so a 12 GB GPU is not asked for a full RTX frame on every solver step.
+dt: 0.008333333333
+decimation: 2
+render_hz: 30
+gravity: [0.0, 0.0, -9.81]
+
+# 1 = TGS. Solving articulation contacts last keeps a gripper from winning over the part.
+solver_type: 1
+solve_articulation_contact_last: true
+min_position_iteration_count: 8
+max_position_iteration_count: 32
+min_velocity_iteration_count: 1
+max_velocity_iteration_count: 1
+# GPU dynamics turns CCD off. Leaving the flag on only prints a warning.
+enable_ccd: false
+enable_stabilization: false
+bounce_threshold_velocity: 0.2
+friction_offset_threshold: 0.01
+friction_correlation_distance: 0.00625
+# One station, not a thousand-env factory. The 8M patch buffer was large enough
+# to stall the viewport on a 12 GB card.
+gpu_max_rigid_contact_count: 1048576
+gpu_max_rigid_patch_count: 262144
+gpu_found_lost_pairs_capacity: 262144
+gpu_found_lost_aggregate_pairs_capacity: 1048576
+gpu_total_aggregate_pairs_capacity: 262144
+gpu_collision_stack_size: 16777216
+gpu_heap_capacity: 16777216
+gpu_temp_buffer_capacity: 4194304
+gpu_max_soft_body_contacts: 65536
+gpu_max_particle_contacts: 65536
+# Must be a power of two. 8 is PhysX's default and lets the GPU split the scene.
+gpu_max_num_partitions: 8

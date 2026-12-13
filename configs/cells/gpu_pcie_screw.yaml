@@ -1,0 +1,371 @@
+# Vertical-board final assembly. The Franka seats a dual-slot card into a PCIe
+# nest, then picks an M3 from a blow-feed jaw and drives it into a PEM plate.
+#
+# Real PCIe tongue is 1.57 mm into an ~1.85 mm throat. Those clearances tunnel
+# at 120 Hz, so the colliding tongue is 3.2 mm and the slot gap is 6.0 mm
+# (0.4 mm contact offset). Tighten both together if you raise iterations.
+title: GPU PCIe seat and M3 screw feed
+robot: robots/franka_m3_driver.yaml
+notes: >
+  Card insertion is a horizontal push into a vertical nest. The M3 is a free
+  body until the bit is on it, then a pitch constraint (0.50 mm/turn) advances
+  it through the PEM aperture. Threads are not a triangle mesh.
+
+camera:
+  eye: [1.15, -1.55, 1.55]
+  target: [0.55, 0.0, 1.08]
+
+parts:
+  - name: franka_pedestal
+    shape: cuboid
+    size: [0.46, 0.46, 0.90]
+    position: [0.0, 0.0, 0.45]
+    material: painted_steel
+    color: [0.22, 0.24, 0.27]
+    kinematic: true
+    mass: 45.0
+    contact_offset: 0.004
+
+  # Bench is clear of the pedestal (pedestal ends at x = 0.23). Top face is z = 0.998.
+  - name: bench_top
+    shape: cuboid
+    size: [0.72, 0.80, 0.040]
+    position: [0.62, 0.0, 0.978]
+    material: painted_steel
+    color: [0.42, 0.44, 0.46]
+    kinematic: true
+    mass: 40.0
+    contact_offset: 0.002
+
+  - name: bench_leg_fl
+    shape: cuboid
+    size: [0.06, 0.06, 0.956]
+    position: [0.32, 0.34, 0.478]
+    material: painted_steel
+    color: [0.30, 0.32, 0.34]
+    kinematic: true
+    mass: 6.0
+
+  - name: bench_leg_fr
+    shape: cuboid
+    size: [0.06, 0.06, 0.956]
+    position: [0.32, -0.34, 0.478]
+    material: painted_steel
+    color: [0.30, 0.32, 0.34]
+    kinematic: true
+    mass: 6.0
+
+  - name: bench_leg_bl
+    shape: cuboid
+    size: [0.06, 0.06, 0.956]
+    position: [0.92, 0.34, 0.478]
+    material: painted_steel
+    color: [0.30, 0.32, 0.34]
+    kinematic: true
+    mass: 6.0
+
+  - name: bench_leg_br
+    shape: cuboid
+    size: [0.06, 0.06, 0.956]
+    position: [0.92, -0.34, 0.478]
+    material: painted_steel
+    color: [0.30, 0.32, 0.34]
+    kinematic: true
+    mass: 6.0
+
+  # Backplate stands on the bench behind the board. Front face is x = 0.762,
+  # 3 mm behind the motherboard so the two do not interpenetrate.
+  - name: nest_backplate
+    shape: cuboid
+    size: [0.050, 0.280, 0.400]
+    position: [0.787, 0.0, 1.200]
+    material: painted_steel
+    color: [0.28, 0.30, 0.33]
+    kinematic: true
+    mass: 12.0
+    contact_offset: 0.001
+
+  # Ledge under the board. Spans x = 0.744..0.760, clear of the slot and the backplate.
+  - name: nest_ledge
+    shape: cuboid
+    size: [0.016, 0.260, 0.012]
+    position: [0.752, 0.0, 1.060]
+    material: painted_steel
+    color: [0.28, 0.30, 0.33]
+    kinematic: true
+    mass: 1.0
+    contact_offset: 0.001
+
+  - name: motherboard
+    shape: cuboid
+    size: [0.008, 0.244, 0.305]
+    position: [0.755, 0.0, 1.22]
+    material: fr4
+    color: [0.04, 0.32, 0.10]
+    kinematic: true
+    mass: 0.55
+    contact_offset: 0.001
+
+  # Mouth (entrance, -X) is at x = 0.720. Back of the cavity is x = 0.736.
+  - name: pcie_slot
+    shape: channel
+    position: [0.728, 0.0, 1.050]
+    depth_axis: x
+    gap_axis: z
+    length: 0.089
+    depth: 0.016
+    gap: 0.006
+    wall: 0.0025
+    back: true
+    chamfer: 0.006
+    material: slot_plastic
+    color: [0.12, 0.12, 0.13]
+    kinematic: true
+    mass: 0.15
+    contact_offset: 0.0004
+    rest_offset: 0.0
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+
+  # Plinth fills the gap from the bench top (z = 0.998) up to the tray.
+  - name: magazine_plinth
+    shape: cuboid
+    size: [0.24, 0.14, 0.028]
+    position: [0.40, -0.26, 1.014]
+    material: painted_steel
+    color: [0.32, 0.34, 0.36]
+    kinematic: true
+    mass: 3.0
+    contact_offset: 0.001
+
+  - name: magazine_shelf
+    shape: cuboid
+    size: [0.24, 0.14, 0.012]
+    position: [0.40, -0.26, 1.036]
+    material: painted_steel
+    color: [0.25, 0.27, 0.30]
+    kinematic: true
+    mass: 2.0
+    contact_offset: 0.001
+
+  - name: magazine_rail_pos
+    shape: cuboid
+    size: [0.24, 0.008, 0.028]
+    position: [0.40, -0.195, 1.056]
+    material: painted_steel
+    color: [0.25, 0.27, 0.30]
+    kinematic: true
+    mass: 0.4
+
+  - name: magazine_rail_neg
+    shape: cuboid
+    size: [0.24, 0.008, 0.028]
+    position: [0.40, -0.325, 1.056]
+    material: painted_steel
+    color: [0.25, 0.27, 0.30]
+    kinematic: true
+    mass: 0.4
+
+  - name: presenter_jaw
+    shape: cuboid
+    size: [0.028, 0.028, 0.010]
+    position: [0.52, 0.30, 1.005]
+    material: zinc_standoff
+    color: [0.55, 0.56, 0.52]
+    kinematic: true
+    mass: 0.2
+    contact_offset: 0.0008
+
+  # 4.4 mm square aperture. M3 shank is 3.0 mm, head is 5.5 mm, so the head stops.
+  # Top of the plate is z = 1.094.
+  - name: pem_plate
+    shape: aperture
+    axis: z
+    position: [0.66, 0.08, 1.090]
+    opening: [0.0044, 0.0044]
+    length: 0.008
+    wall: 0.010
+    material: zinc_standoff
+    color: [0.62, 0.63, 0.60]
+    kinematic: true
+    mass: 0.4
+    contact_offset: 0.0004
+    rest_offset: 0.0
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+
+  # Posts sit under the PEM walls, clear of the 4.4 mm hole the M3 drives through.
+  - name: pem_post_nw
+    shape: cuboid
+    size: [0.008, 0.008, 0.084]
+    position: [0.652, 0.072, 1.042]
+    material: zinc_standoff
+    color: [0.55, 0.56, 0.52]
+    kinematic: true
+    mass: 0.05
+    contact_offset: 0.0004
+
+  - name: pem_post_ne
+    shape: cuboid
+    size: [0.008, 0.008, 0.084]
+    position: [0.668, 0.072, 1.042]
+    material: zinc_standoff
+    color: [0.55, 0.56, 0.52]
+    kinematic: true
+    mass: 0.05
+    contact_offset: 0.0004
+
+  - name: pem_post_sw
+    shape: cuboid
+    size: [0.008, 0.008, 0.084]
+    position: [0.652, 0.088, 1.042]
+    material: zinc_standoff
+    color: [0.55, 0.56, 0.52]
+    kinematic: true
+    mass: 0.05
+    contact_offset: 0.0004
+
+  - name: pem_post_se
+    shape: cuboid
+    size: [0.008, 0.008, 0.084]
+    position: [0.668, 0.088, 1.042]
+    material: zinc_standoff
+    color: [0.55, 0.56, 0.52]
+    kinematic: true
+    mass: 0.05
+    contact_offset: 0.0004
+
+compounds:
+  # Origin is the tongue root. Tongue occupies local x = 0..0.016 and is 3.2 mm thick.
+  # PCB stays on the -X side of the root so it does not enter the 6 mm gap.
+  - name: gpu_card
+    position: [0.46, -0.26, 1.050]
+    rotation: [0.0, 0.0, 0.0, 1.0]
+    mass: 0.48
+    material: gold_finger
+    kinematic: false
+    contact_offset: 0.0004
+    rest_offset: 0.0
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.8
+    linear_damping: 0.2
+    angular_damping: 0.2
+    shapes:
+      - type: cube
+        name: tongue
+        size: [0.016, 0.078, 0.0032]
+        translate: [0.008, 0.0, 0.0]
+        color: [0.78, 0.62, 0.22]
+      - type: cube
+        name: pcb
+        size: [0.100, 0.096, 0.008]
+        translate: [-0.060, 0.0, 0.004]
+        color: [0.05, 0.28, 0.10]
+      - type: cube
+        name: cooler
+        size: [0.070, 0.046, 0.022]
+        translate: [-0.070, 0.0, 0.016]
+        color: [0.16, 0.17, 0.19]
+
+  # Origin is the shank tip. Head OD 5.5 mm cannot pass the 4.4 mm PEM aperture.
+  - name: m3_screw
+    position: [0.52, 0.30, 1.011]
+    rotation: [0.0, 0.0, 0.0, 1.0]
+    mass: 0.008
+    material: screw_steel
+    kinematic: false
+    contact_offset: 0.0004
+    rest_offset: 0.0
+    solver_position_iterations: 32
+    max_depenetration_velocity: 0.6
+    linear_damping: 0.4
+    angular_damping: 0.4
+    sleep_threshold: 0.0001
+    shapes:
+      - type: cylinder
+        name: shank
+        radius: 0.0015
+        height: 0.006
+        translate: [0.0, 0.0, 0.003]
+        color: [0.75, 0.76, 0.78]
+      - type: cylinder
+        name: head
+        radius: 0.00275
+        height: 0.0022
+        translate: [0.0, 0.0, 0.0071]
+        color: [0.45, 0.46, 0.48]
+
+engagement:
+  card:
+    type: carry
+    part: gpu_card
+    capture_m: 0.03
+    # Seated when the tongue root is 2 mm past x = 0.714 (12 mm into the 16 mm cavity).
+    seat_point: [0.714, 0.0, 1.050]
+    seat_axis: [1.0, 0.0, 0.0]
+    seated_depth_m: 0.002
+  m3:
+    type: screw
+    part: m3_screw
+    capture_m: 0.02
+    # Tip starts on the plate top (z = 1.094). 12 turns * 0.50 mm seats the head.
+    hole_point: [0.66, 0.08, 1.094]
+    hole_axis: [0.0, 0.0, -1.0]
+    hole_capture_m: 0.018
+    pitch_m: 0.0005
+    turns: 12
+    rpm: 120
+    bit_seat_m: 0.025
+
+demo:
+  settle_s: 0.6
+  phases:
+    # Tool +Z is the bit. [0, -0.7071, 0, 0.7071] points it along world +X.
+    # ee_pos is panda_hand. The bit tip is 105 mm further along hand +Z.
+    - name: reach_magazine
+      seconds: 2.0
+      ee_pos: [0.32, -0.26, 1.050]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      gripper: 0.04
+      preset: [0.55, 0.15, 0.0, -1.70, 0.0, 2.00, 0.6]
+    - name: grasp_card
+      seconds: 1.4
+      ee_pos: [0.355, -0.26, 1.050]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      gripper: 0.01
+      carry: [card]
+      preset: [0.50, 0.25, 0.05, -1.60, 0.0, 1.95, 0.7]
+    - name: carry_to_slot
+      seconds: 2.2
+      ee_pos: [0.50, 0.0, 1.050]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      gripper: 0.01
+      carry: [card]
+      preset: [0.0, 0.20, 0.0, -1.55, 0.0, 1.90, 0.8]
+    - name: push_tongue
+      seconds: 2.4
+      ee_pos: [0.62, 0.0, 1.050]
+      ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+      gripper: 0.01
+      carry: [card]
+      preset: [0.0, 0.35, 0.0, -1.40, 0.0, 1.80, 0.8]
+    - name: above_presenter
+      seconds: 2.0
+      ee_pos: [0.52, 0.30, 1.22]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      gripper: 0.04
+      preset: [0.45, -0.10, 0.2, -1.90, 0.0, 2.10, 0.4]
+    - name: pick_m3
+      seconds: 1.4
+      ee_pos: [0.52, 0.30, 1.13]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      gripper: 0.0
+      carry: [m3]
+      preset: [0.45, 0.05, 0.2, -1.75, 0.0, 2.00, 0.5]
+    - name: drive_m3
+      seconds: 4.0
+      ee_pos: [0.66, 0.08, 1.21]
+      ee_quat: [1.0, 0.0, 0.0, 0.0]
+      gripper: 0.0
+      drive: [m3]
+      preset: [0.15, 0.10, 0.1, -1.70, 0.0, 1.95, 0.6]

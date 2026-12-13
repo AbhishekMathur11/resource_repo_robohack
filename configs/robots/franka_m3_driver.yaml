@@ -1,0 +1,58 @@
+# Franka Panda on a 900 mm pedestal. The stock hand keeps its fingers.
+# m3_bit is a kinematic hex driver whose origin is the bit tip, 105 mm out
+# along panda_hand +Z (the fingertip direction in the Isaac Lab Franka USD).
+description: Franka Panda with a through-palm M3 hex bit.
+asset: franka_panda
+ee_body: panda_hand
+arm_joints: panda_joint[1-7]
+arm_joint_order:
+  - panda_joint1
+  - panda_joint2
+  - panda_joint3
+  - panda_joint4
+  - panda_joint5
+  - panda_joint6
+  - panda_joint7
+gripper_joints: panda_finger_joint.*
+base_pos: [0.0, 0.0, 0.90]
+base_rot: [0.0, 0.0, 0.0, 1.0]
+disable_gravity: true
+solver_position_iterations: 32
+max_depenetration_velocity: 5.0
+joint_pos:
+  panda_joint1: 0.0
+  panda_joint2: -0.45
+  panda_joint3: 0.0
+  panda_joint4: -2.15
+  panda_joint5: 0.0
+  panda_joint6: 2.55
+  panda_joint7: 0.785
+  panda_finger_joint.*: 0.04
+actuator_gains:
+  panda_shoulder:
+    stiffness: 320.0
+    damping: 32.0
+  panda_forearm:
+    stiffness: 260.0
+    damping: 26.0
+tool:
+  name: m3_bit
+  mass: 0.08
+  material: screw_steel
+  offset_pos: [0.0, 0.0, 0.105]
+  offset_quat: [0.0, 0.0, 0.0, 1.0]
+  contact_offset: 0.0006
+  position: [0.25, 0.0, 1.30]
+  shapes:
+    - type: cylinder
+      name: bit
+      radius: 0.00125
+      height: 0.016
+      translate: [0.0, 0.0, -0.008]
+      color: [0.78, 0.79, 0.82]
+    - type: cylinder
+      name: hub
+      radius: 0.006
+      height: 0.012
+      translate: [0.0, 0.0, -0.022]
+      color: [0.25, 0.26, 0.28]
