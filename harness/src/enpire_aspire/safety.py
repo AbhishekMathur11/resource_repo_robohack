@@ -30,23 +30,36 @@ def downsample(chunk: ActionChunk, cadence_hz: float) -> np.ndarray:
     return rows
 
 
-def clamp_steps(start: np.ndarray, waypoints: np.ndarray, limits: YamLimits) -> tuple[np.ndarray, int]:
-    """Scale any over-limit step down along its own direction. Returns the safe rows and how many were cut."""
-    max_rad = math.radians(limits.max_step_deg)
+def clamp_steps(
+    start: np.ndarray,
+    waypoints: np.ndarray,
+    limits: YamLimits,
+    *,
+    joint_columns: list[int] = JOINT_COLUMNS,
+    gripper_columns: list[int] = GRIPPER_COLUMNS,
+    gripper_range: tuple[float, float] = (0.0, 1.0),
+    max_step: float | None = None,
+) -> tuple[np.ndarray, int]:
+    """Scale any over-limit step down along its own direction. Returns the safe rows and how many were cut.
+
+    Defaults are the YAM layout in radians. Pass the columns, gripper range and ``max_step`` (in the
+    joint units of the vector) for other robots.
+    """
+    max_rad = math.radians(limits.max_step_deg) if max_step is None else max_step
     out = np.array(waypoints, dtype=np.float64, copy=True)
     previous = np.asarray(start, dtype=np.float64).copy()
     clipped = 0
     for row in out:
-        delta = row[JOINT_COLUMNS] - previous[JOINT_COLUMNS]
+        delta = row[joint_columns] - previous[joint_columns]
         largest = float(np.max(np.abs(delta))) if delta.size else 0.0
         if largest > max_rad:
-            row[JOINT_COLUMNS] = previous[JOINT_COLUMNS] + delta * (max_rad / largest)
+            row[joint_columns] = previous[joint_columns] + delta * (max_rad / largest)
             clipped += 1
         if limits.joint_min_rad is not None:
-            row[JOINT_COLUMNS] = np.maximum(row[JOINT_COLUMNS], limits.joint_min_rad)
+            row[joint_columns] = np.maximum(row[joint_columns], limits.joint_min_rad)
         if limits.joint_max_rad is not None:
-            row[JOINT_COLUMNS] = np.minimum(row[JOINT_COLUMNS], limits.joint_max_rad)
-        row[GRIPPER_COLUMNS] = np.clip(row[GRIPPER_COLUMNS], 0.0, 1.0)
+            row[joint_columns] = np.minimum(row[joint_columns], limits.joint_max_rad)
+        row[gripper_columns] = np.clip(row[gripper_columns], *gripper_range)
         previous = row
     return out, clipped
 

@@ -6,7 +6,7 @@ from typing import Any
 
 from enpire_aspire.tasks import TaskSpec
 
-ENV_KINDS = ("mock_cell", "mock_yam", "isaac_cell", "blupe_yam")
+ENV_KINDS = ("mock_cell", "mock_yam", "isaac_cell", "blupe_yam", "so101")
 
 
 def make_env(task: TaskSpec, **overrides: Any):
@@ -29,4 +29,10 @@ def make_env(task: TaskSpec, **overrides: Any):
         from enpire_aspire.envs.blupe_yam import BluPeYamEnv
 
         return BluPeYamEnv(instruction=task.instruction, **args)
+    if task.env == "so101":
+        from enpire_aspire.envs.so101 import SO101Env
+        from enpire_aspire.teleop.config import load_rig, make_follower
+
+        follower = args.pop("follower", None) or make_follower(load_rig(args.pop("rig")))
+        return SO101Env(follower, **args)
     raise ValueError(f"unknown env kind '{task.env}', expected one of {ENV_KINDS}")

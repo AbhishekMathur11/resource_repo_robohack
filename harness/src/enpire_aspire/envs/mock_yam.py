@@ -6,7 +6,14 @@ import math
 
 import numpy as np
 
-from enpire_aspire.contracts import ActionChunk, Observation, StepResult, VerificationResult, YamState
+from enpire_aspire.contracts import (
+    ACTION_DIM,
+    ActionChunk,
+    Observation,
+    StepResult,
+    VerificationResult,
+    YamState,
+)
 from enpire_aspire.safety import YamLimits, clamp_steps, downsample
 
 
@@ -46,6 +53,8 @@ class MockYamEnv:
         )
 
     def step(self, action: ActionChunk) -> StepResult:
+        if action.actions.shape[1] != ACTION_DIM:
+            raise ValueError(f"YAM takes {ACTION_DIM}-wide chunks, got {action.actions.shape[1]}")
         rows = downsample(action, self.cadence_hz)
         safe, clipped = clamp_steps(self._state, rows, self.limits)
         self._state = safe[-1].copy()

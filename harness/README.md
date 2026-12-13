@@ -57,6 +57,32 @@ ea export --runs harness/runs --out harness/data   # successful chunk episodes, 
 Policy specs: `skill:<task>/<version|best|latest>`, `program:<file.yaml>`, `hold`, `remote:<url>`,
 `best_of_<n>:<spec>`, `py:<module>:<factory>`.
 
+## Teleop: YAM leaders → SO-101 followers
+
+The YAM leaders are read through ENPIRE's arm servers (`arm_server.py --mode leader`, ports 11335/11336).
+The two SO-101 followers are driven through LeRobot's `BiSOFollower`. The arms have different
+kinematics: the YAM has 6 joints and the SO-101 has 5. So `teleop/retarget.py` maps each SO-101 joint
+from one YAM joint as `scale * yam_deg + offset` and clips it to the SO-101's limits. By default YAM
+joint 5 has no SO-101 counterpart and is ignored. `ea teleop calibrate` fits the scale and offset from
+poses where both arms are held the same way.
+
+Before streaming, the follower ramps slowly to the leader's pose, and it refuses to start if that pose
+is too far away. While streaming, each tick is limited to 6° per joint at 30 Hz.
+
+```bash
+pip install -e "./harness[so101,yam-leader]"
+# edit harness/teleop/rig.yaml (serial ports, cameras), start ENPIRE's leader servers, then:
+ea teleop check                                   # dry run: reads both sides, moves nothing
+ea teleop calibrate --poses 8                     # writes harness/teleop/retarget.yaml
+ea teleop record --task bimanual_fastener --episodes 20 --seconds 90
+ea export --runs harness/runs --out harness/data/fastener      # successful demos -> (state, frames, next 30 commands)
+ea eval --task bimanual_fastener --policy py:my_policy:make --confirm-motion
+```
+
+Each episode stores follower state, the command sent, the raw leader reading, timestamps and frames
+(`episode.npz` plus `frames/`). It is labelled by the operator and tagged `operator: human`, so demos
+are never counted as autonomous successes.
+
 ## Rules the loop enforces
 
 These come from ENPIRE's auto-research contract:

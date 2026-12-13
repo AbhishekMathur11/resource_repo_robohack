@@ -40,7 +40,7 @@ def test_clamp_clips_grippers_to_unit_range():
 
 def test_action_chunk_shape_and_finite_checks():
     with pytest.raises(ValueError):
-        ActionChunk(np.zeros((30, 7)))
+        ActionChunk(np.zeros(14))
     bad = np.zeros((2, 14))
     bad[0, 0] = np.nan
     with pytest.raises(ValueError):

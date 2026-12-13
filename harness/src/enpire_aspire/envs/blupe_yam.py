@@ -20,6 +20,7 @@ import httpx
 import numpy as np
 
 from enpire_aspire.contracts import (
+    ACTION_DIM,
     ActionChunk,
     Observation,
     StepResult,
@@ -225,6 +226,8 @@ class BluPeYamEnv:
         if self._session is None:
             raise RuntimeError("call reset() before step()")
         start = self._last_obs.state.to_vector() if self._last_obs else self.observe().state.to_vector()
+        if action.actions.shape[1] != ACTION_DIM:
+            raise ValueError(f"YAM takes {ACTION_DIM}-wide chunks, got {action.actions.shape[1]}")
         rows = downsample(action, self.cadence_hz)
         safe, clipped = clamp_steps(start, rows, self.limits)
         if self._next_step + len(safe) > MAX_WAYPOINTS_PER_SESSION:

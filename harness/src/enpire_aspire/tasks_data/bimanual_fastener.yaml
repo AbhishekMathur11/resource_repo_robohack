@@ -1,0 +1,22 @@
+# Two SO-101 followers, taught from two YAM leaders. Align a part on a fixture with both arms,
+# then install the fastener. Policies trained on the teleop demos are evaluated here.
+name: bimanual_fastener
+env: so101
+instruction: >
+  Hold the bracket against the fixture with one arm, align its hole with the threaded insert,
+  then pick the screw with the other arm and drive it until the head is flush.
+max_steps: 40
+trials: 10
+verifier: claude_judge
+failure_modes: [misaligned, part_dropped, screw_not_picked, cross_threaded, screw_not_seated, collision, timeout]
+success_rubric: >
+  Success only if the bracket sits flat on the fixture, its hole is over the insert, and the screw head
+  is flush with the bracket. A screw that is tilted, proud of the surface, or loose on the table is a failure.
+reset_instructions: Put the bracket and the screw back in their start trays; clear the fixture.
+env_args:
+  rig: harness/teleop/rig.yaml
+contract_files:
+  - harness/src/enpire_aspire/envs/so101.py
+  - harness/src/enpire_aspire/verify/judge.py
+  - harness/src/enpire_aspire/safety.py
+  - harness/src/enpire_aspire/tasks_data/bimanual_fastener.yaml

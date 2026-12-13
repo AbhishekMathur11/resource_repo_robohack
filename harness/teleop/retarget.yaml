@@ -1,0 +1,66 @@
+# Uncalibrated default: SO-101 joints follow YAM joints 1-4 and 6 one-to-one (YAM joint 5 dropped).
+# Run `ea teleop calibrate` on the station to fit scale/offset per joint before recording.
+left:
+  joints:
+  - source: 0
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  - source: 1
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  - source: 2
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  - source: 3
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  - source: 5
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  invert_gripper: false
+  gripper_closed: 0.0
+  gripper_open: 100.0
+right:
+  joints:
+  - source: 0
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  - source: 1
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  - source: 2
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  - source: 3
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  - source: 5
+    scale: 1.0
+    offset_deg: 0.0
+    min_deg: -170.0
+    max_deg: 170.0
+  invert_gripper: false
+  gripper_closed: 0.0
+  gripper_open: 100.0
+leader: yam
+follower: so101
+max_step_deg: 6.0
+calibrated: false

@@ -25,7 +25,7 @@ def _build_env(task: TaskSpec, args):
 
         overrides["simulation_app"] = launch_app(headless=not args.gui, device=args.device)
         overrides["device"] = args.device
-    if task.env == "blupe_yam":
+    if task.env in {"blupe_yam", "so101"}:
         from enpire_aspire.verify import make_verifier
 
         overrides["confirm_motion"] = args.confirm_motion
@@ -200,6 +200,61 @@ def cmd_blupe(args) -> int:
     return 0
 
 
+def cmd_teleop(args) -> int:
+    from enpire_aspire.teleop.config import load_rig, make_follower, make_leader
+    from enpire_aspire.teleop.session import TeleopConfig, calibrate, run_teleop
+
+    rig = load_rig(args.rig)
+    retarget = rig.load_retarget()
+    leader, follower = make_leader(rig), make_follower(rig)
+    try:
+        if args.action == "calibrate":
+            residuals = calibrate(leader, follower, retarget, poses=args.poses)
+            for joint, rms in residuals.items():
+                note = "kept old map (joint barely moved)" if rms != rms else f"rms {rms:.2f} deg"
+                print(f"  {joint:28s} {note}")
+            print(f"[ea] wrote {retarget.save(rig.retarget_path())}")
+            return 0
+        if args.action == "record" and not retarget.calibrated and not args.allow_uncalibrated:
+            raise SystemExit(
+                "retarget map is not calibrated; run `ea teleop calibrate` (or --allow-uncalibrated)"
+            )
+        dry_run = args.action == "check"
+        verifier = None
+        if args.action == "record":
+            from enpire_aspire.verify.human import HumanVerifier
+
+            verifier = HumanVerifier(load_task(args.task))
+        out = _run_dir(args, f"teleop_{args.task}")
+        for episode in range(1 if dry_run else args.episodes):
+            if not dry_run:
+                input(
+                    f"[ea] episode {episode + 1}/{args.episodes}: reset the scene, then press Enter to start "
+                )
+            try:
+                record = run_teleop(
+                    leader,
+                    follower,
+                    retarget,
+                    seconds=args.seconds,
+                    out_dir=out / f"episode_{episode:03d}",
+                    task=args.task,
+                    config=TeleopConfig(hz=rig.hz),
+                    dry_run=dry_run,
+                    verifier=verifier,
+                )
+            except KeyboardInterrupt:
+                print("[ea] stopped")
+                break
+            outcome = f"success={record.success} ({record.failure_mode})"
+            print(f"[ea] {record.run_dir}: {record.steps} ticks, {outcome}")
+        print(f"[ea] wrote {out}")
+    finally:
+        leader.close()
+        follower.close()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ea", description="ENPIRE/ASPIRE harness for the robohack cells and the YAM."
@@ -263,6 +318,17 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("contract", help="print the contract file hashes for a task")
     p.add_argument("--task", required=True)
     p.set_defaults(func=cmd_contract)
+
+    p = sub.add_parser("teleop", help="YAM leaders -> SO-101 followers")
+    p.add_argument("action", choices=["check", "calibrate", "record"], help="check = dry run, nothing moves")
+    p.add_argument("--rig", default="harness/teleop/rig.yaml")
+    p.add_argument("--task", default="bimanual_fastener")
+    p.add_argument("--seconds", type=float, default=60.0)
+    p.add_argument("--episodes", type=int, default=1)
+    p.add_argument("--poses", type=int, default=8, help="calibration poses")
+    p.add_argument("--allow-uncalibrated", action="store_true")
+    p.add_argument("--out")
+    p.set_defaults(func=cmd_teleop)
 
     p = sub.add_parser("blupe", help="BluPe utilities")
     p.add_argument("action", choices=["probe"])

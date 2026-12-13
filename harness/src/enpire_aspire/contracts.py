@@ -65,6 +65,7 @@ __all__ = [
     "PhaseProgram",
     "Policy",
     "StepResult",
+    "VectorState",
     "VerificationResult",
     "YamState",
 ]
@@ -111,8 +112,19 @@ class YamState:
 
 
 @dataclass
+class VectorState:
+    """Robot state as a flat vector in the units of its profile (see ``profiles.py``)."""
+
+    values: np.ndarray
+    profile: str
+
+    def to_vector(self) -> np.ndarray:
+        return np.asarray(self.values, dtype=np.float64).copy()
+
+
+@dataclass
 class Observation:
-    state: YamState
+    state: YamState | VectorState
     images: dict[str, np.ndarray] = field(default_factory=dict)  # camera role -> HxWx3 uint8 RGB
     t: float = 0.0
     extra: dict[str, Any] = field(default_factory=dict)
@@ -120,7 +132,7 @@ class Observation:
 
 @dataclass
 class ActionChunk:
-    """Absolute joint targets, one row per tick at ``hz``."""
+    """Absolute joint targets, one row per tick at ``hz``. Width is set by the robot profile."""
 
     actions: np.ndarray
     hz: float = 30.0
@@ -129,8 +141,8 @@ class ActionChunk:
 
     def __post_init__(self) -> None:
         actions = np.asarray(self.actions, dtype=np.float64)
-        if actions.ndim != 2 or actions.shape[1] != ACTION_DIM or len(actions) == 0:
-            raise ValueError(f"action chunk must be (N, {ACTION_DIM}), got {actions.shape}")
+        if actions.ndim != 2 or len(actions) == 0 or actions.shape[1] == 0:
+            raise ValueError(f"action chunk must be (N, dim), got {actions.shape}")
         if not np.all(np.isfinite(actions)):
             raise ValueError("action chunk contains non-finite values")
         if self.hz <= 0:
