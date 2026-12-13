@@ -1,5 +1,5 @@
 # robohack
-
+Link: https://docs.google.com/document/d/1n3iEMx398p_JCCdlMZB5GRFSNkcXgmX3yH0cEzi8KaI/edit?usp=sharing
 Three contact-rich industrial stations for an Isaac Lab hackathon. This repository is the scenes, the YAML, and a short open-loop demo. Isaac Sim and Isaac Lab stay in their own install.
 
 | Cell | Station | Robot |
