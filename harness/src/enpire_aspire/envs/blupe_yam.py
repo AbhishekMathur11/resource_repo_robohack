@@ -106,12 +106,36 @@ def trajectory_payload(
     }
 
 
+# Session events are {"type", "payload", ...} (BluPe API guide, "Wait for control").
+TERMINAL_STATES = {"complete", "resetting", "stopped", "timed_out", "disconnected", "safety_aborted"}
+
+
+def _payload(message: dict) -> dict:
+    payload = message.get("payload")
+    return payload if isinstance(payload, dict) else {}
+
+
 def _event_kind(message: dict) -> str:
-    return str(_first(message, "type", "event", "kind") or "")
+    return str(message.get("type") or "")
 
 
-def _event_state(message: dict) -> str:
-    return str(_first(message, "state", "status") or "")
+def _lifecycle_state(message: dict) -> str | None:
+    if _event_kind(message) == "lifecycle":
+        return str(_payload(message).get("state") or "")
+    if _event_kind(message) == "snapshot":
+        return str(_payload(message).get("status") or "") or None
+    return None
+
+
+def _trajectory_status(message: dict, trajectory_id: str) -> str | None:
+    """Final status of our packet, or None for anything else (including replayed results)."""
+    payload = _payload(message)
+    if _event_kind(message) != "trajectory_result" or payload.get("replayed") is True:
+        return None
+    if payload.get("trajectory_id") != trajectory_id:
+        return None
+    status = str(payload.get("status") or "")
+    return status if status in {"completed", "rejected", "aborted"} else None
 
 
 class BluPeYamEnv:
@@ -190,14 +214,17 @@ class BluPeYamEnv:
         while time.monotonic() < deadline:
             raw = self._ws.recv(timeout=max(0.1, deadline - time.monotonic()))
             message = json.loads(raw)
-            state = _event_state(message)
-            if state in {"queued", "preparing"}:
-                position = message.get("queue_position")
-                print(f"[ea] session {state}" + (f" (position {position})" if position is not None else ""))
+            if _event_kind(message) == "queue_update":
+                print(f"[ea] session queued (position {_payload(message).get('position')})")
             if predicate(message):
                 return message
-            if state in {"failed", "error", "cancelled"}:
-                raise RuntimeError(f"session ended while waiting: {message}")
+            state = _lifecycle_state(message)
+            if state in TERMINAL_STATES:
+                raise RuntimeError(
+                    f"session ended ({state}) while waiting: {_payload(message).get('reason')}"
+                )
+            if _event_kind(message) == "error":
+                raise RuntimeError(f"session error: {_payload(message)}")
         raise TimeoutError("timed out waiting for BluPe session event")
 
     def reset(self, *, seed: int | None = None) -> Observation:
@@ -219,7 +246,7 @@ class BluPeYamEnv:
         self._next_step = 0
         self._packets = 0
         self._open_events()
-        self._wait_for(lambda m: _event_state(m) == "running", self.wait_timeout_s)
+        self._wait_for(lambda m: _lifecycle_state(m) == "running", self.wait_timeout_s)
         return self.observe()
 
     def step(self, action: ActionChunk) -> StepResult:
@@ -246,17 +273,17 @@ class BluPeYamEnv:
         )
         response.raise_for_status()
         result = self._wait_for(
-            lambda m: _event_kind(m) == "trajectory_result" and m.get("trajectory_id") == trajectory_id,
+            lambda m: _trajectory_status(m, trajectory_id) is not None,
             timeout_s=len(safe) / self.cadence_hz + 30.0,
         )
         self._next_step += len(safe)
         self._packets += 1
-        status = _event_state(result) or str(result.get("result", ""))
+        status = _trajectory_status(result, trajectory_id)
         observation = self.observe()
         return StepResult(
             observation=observation,
             terminated=bool(action.done),
-            truncated=status not in {"completed", ""},
+            truncated=status != "completed",
             info={"trajectory_id": trajectory_id, "status": status, "clipped_rows": clipped},
         )
 

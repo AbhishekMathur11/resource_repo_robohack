@@ -61,3 +61,20 @@ def test_reset_refuses_without_motion_confirmation():
     env = BluPeYamEnv(instruction="x", confirm_motion=False, reset_fn=lambda: None)
     with pytest.raises(MotionNotAuthorized):
         env.reset(seed=0)
+
+
+def test_event_parsing_follows_payload_shape():
+    from enpire_aspire.envs.blupe_yam import _lifecycle_state, _trajectory_status
+
+    assert _lifecycle_state({"type": "lifecycle", "payload": {"state": "running"}}) == "running"
+    assert _lifecycle_state({"type": "observation", "payload": {}}) is None
+    done = {"type": "trajectory_result", "payload": {"trajectory_id": "t1", "status": "completed"}}
+    assert _trajectory_status(done, "t1") == "completed"
+    assert _trajectory_status(done, "t2") is None
+    accepted = {"type": "trajectory_result", "payload": {"trajectory_id": "t1", "status": "accepted"}}
+    assert _trajectory_status(accepted, "t1") is None
+    replayed = {
+        "type": "trajectory_result",
+        "payload": {"trajectory_id": "t1", "status": "completed", "replayed": True},
+    }
+    assert _trajectory_status(replayed, "t1") is None

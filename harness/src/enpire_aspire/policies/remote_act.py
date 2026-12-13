@@ -22,12 +22,8 @@ def act_request(observation: Observation, *, robot_id: str, instruction: str) ->
     return {
         "robot_id": robot_id,
         "instruction": instruction,
-        "state": {
-            "left_joints": [float(v) for v in state.left_joints],
-            "left_gripper": float(state.left_gripper),
-            "right_joints": [float(v) for v in state.right_joints],
-            "right_gripper": float(state.right_gripper),
-        },
+        # Flat row in action order (BluPe custom end-point contract).
+        "state": [float(v) for v in state.to_vector()],
         "images": {role: to_b64_jpeg(image) for role, image in observation.images.items()},
         "action_units": "radians",
         "gripper_units": "normalized_0_closed_1_open",

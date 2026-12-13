@@ -79,6 +79,15 @@ def create_app(backend: ActBackend, *, robot_id: str = "yam-1", api_key_env: str
     from fastapi import FastAPI, Header, HTTPException
 
     app = FastAPI(title="enpire-aspire act server")
+    # BluPe's runner reads these back from /act and compares them to /health.
+    identity = {
+        "robot_id": robot_id,
+        "model": getattr(backend, "model", type(backend).__name__),
+        "revision": getattr(backend, "revision", "dev"),
+        "device": getattr(backend, "device", "cpu"),
+        "action_units": "radians",
+        "gripper_units": "normalized_0_closed_1_open",
+    }
     expected_key = os.environ.get(api_key_env)
 
     def check_auth(authorization: str | None) -> None:
@@ -91,14 +100,7 @@ def create_app(backend: ActBackend, *, robot_id: str = "yam-1", api_key_env: str
     @app.get("/health")
     def health(authorization: str | None = Header(default=None)) -> dict[str, Any]:
         check_auth(authorization)
-        return {
-            "ok": True,
-            "robot_id": robot_id,
-            "action_dim": ACTION_DIM,
-            "num_actions": NUM_ACTIONS,
-            "action_units": "radians",
-            "gripper_units": "normalized_0_closed_1_open",
-        }
+        return {**identity, "ok": True, "action_dim": ACTION_DIM, "num_actions": NUM_ACTIONS}
 
     @app.post("/act")
     def act(request: ActRequest, authorization: str | None = Header(default=None)) -> dict[str, Any]:
@@ -118,6 +120,6 @@ def create_app(backend: ActBackend, *, robot_id: str = "yam-1", api_key_env: str
                 detail=f"backend returned {actions.shape}, need ({NUM_ACTIONS}, {ACTION_DIM})",
             )
         actions[:, [6, 13]] = np.clip(actions[:, [6, 13]], 0.0, 1.0)
-        return {"actions": actions.tolist()}
+        return {**identity, "actions": actions.tolist()}
 
     return app

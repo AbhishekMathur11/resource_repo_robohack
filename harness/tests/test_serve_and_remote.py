@@ -16,13 +16,18 @@ def _observation():
 def test_health_matches_blupe_contract():
     client = TestClient(create_app(HoldBackend()))
     body = client.get("/health").json()
-    assert body == {
+    for key, value in {
         "ok": True,
         "robot_id": "yam-1",
         "action_dim": 14,
         "num_actions": 30,
         "action_units": "radians",
         "gripper_units": "normalized_0_closed_1_open",
+    }.items():
+        assert body[key] == value
+    act = client.post("/act", json={"state": [0.0] * 14}).json()
+    assert {k: act[k] for k in ("robot_id", "model", "revision", "device")} == {
+        k: body[k] for k in ("robot_id", "model", "revision", "device")
     }
 
 
