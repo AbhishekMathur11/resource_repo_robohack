@@ -1,0 +1,15 @@
+# YAM leaders (ENPIRE arm servers in leader mode) -> two SO-101 followers (LeRobot BiSOFollower).
+# Edit the serial ports and cameras for the station. Find ports with `lerobot-find-port`.
+leader:
+  host: 127.0.0.1
+  left_port: 11335
+  right_port: 11336
+follower:
+  left_port: /dev/ttyACM0
+  right_port: /dev/ttyACM1
+  robot_id: bi_so101
+  max_relative_target: 10.0   # LeRobot's own per-command clamp, degrees
+  cameras:
+    top: {index_or_path: 0, width: 640, height: 480, fps: 30}
+retarget: harness/teleop/retarget.yaml
+hz: 30

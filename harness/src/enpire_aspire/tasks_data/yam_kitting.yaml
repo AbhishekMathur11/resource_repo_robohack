@@ -1,0 +1,23 @@
+# Real Robo-house YAM through the BluPe Session API. Motion needs --confirm-motion.
+name: yam_kitting
+env: blupe_yam
+instruction: Pick each part from the bin and place it in its matching slot of the kitting tray.
+max_steps: 60
+trials: 10
+seed_base: 1000
+holdout_seed_base: 9000
+verifier: claude_judge
+failure_modes: [grasp_miss, wrong_part, wrong_slot, dropped, collision, timeout]
+success_rubric: >
+  Success only if every part is inside its own tray slot, upright, and nothing is left in the bin
+  or on the table. Judge from the top camera first; use the wrist cameras to confirm.
+reset_instructions: Put all parts back in the bin, mixed, and clear the tray.
+env_args:
+  robot_id: yam-1
+  run_duration_s: 300
+  cadence_hz: 10
+contract_files:
+  - harness/src/enpire_aspire/envs/blupe_yam.py
+  - harness/src/enpire_aspire/verify/judge.py
+  - harness/src/enpire_aspire/safety.py
+  - harness/src/enpire_aspire/tasks_data/yam_kitting.yaml

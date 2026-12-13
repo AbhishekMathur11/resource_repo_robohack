@@ -1,0 +1,22 @@
+# Isaac Lab cell from configs/cells/knuckle_bearing.yaml. The policy is the phase program; the scene,
+# engagement rules, physics and score function are the environment and stay fixed.
+name: knuckle_bearing
+env: isaac_cell
+instruction: Press the bearing into the knuckle bore, then drive the three M12 flange bolts.
+max_steps: 1
+trials: 20
+seed_base: 1000
+holdout_seed_base: 9000
+failure_modes: [bearing_not_seated, bolt_not_seated, missed_grasp, jammed]
+success_rubric: robohack.tasks score() returns success=True.
+env_args:
+  cell: knuckle_bearing
+  randomize_m: 0.002
+contract_files:
+  - configs/cells/knuckle_bearing.yaml
+  - configs/physics.yaml
+  - configs/materials.yaml
+  - robohack/tasks/base.py
+  - robohack/tasks/__init__.py
+  - harness/src/enpire_aspire/envs/isaac_cell.py
+  - harness/src/enpire_aspire/safety.py

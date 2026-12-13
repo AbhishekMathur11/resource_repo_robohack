@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enpire-aspire"
+version = "0.1.0"
+description = "ENPIRE-style reset/execute/verify/refine harness with an ASPIRE skill library, for the robohack cells and the Robo-house YAM."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pyyaml>=6", "pydantic>=2", "httpx>=0.27", "pillow>=10"]
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.110", "uvicorn>=0.29"]
+blupe = ["websockets>=13"]
+judge = ["anthropic>=0.70"]
+so101 = ["lerobot[feetech]>=0.7,<0.8"]
+yam-leader = ["portal"]
+dev = ["pytest>=8", "ruff>=0.6", "fastapi>=0.110", "uvicorn>=0.29", "build>=1"]
+
+[project.scripts]
+ea = "enpire_aspire.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+enpire_aspire = ["tasks_data/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

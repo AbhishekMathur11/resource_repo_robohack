@@ -1,0 +1,8 @@
+{
+  "created": "2026-12-13T00:00:00",
+  "evals": [],
+  "hypothesis": "hand-written baseline; slot y is off by 3 mm (a stand-in for a calibration error)",
+  "parent": null,
+  "status": "baseline",
+  "version": "v0"
+}

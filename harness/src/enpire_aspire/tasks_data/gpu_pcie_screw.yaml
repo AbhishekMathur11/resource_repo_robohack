@@ -1,0 +1,22 @@
+# Isaac Lab cell from configs/cells/gpu_pcie_screw.yaml. The policy is the phase program; the scene,
+# engagement rules, physics and score function are the environment and stay fixed.
+name: gpu_pcie_screw
+env: isaac_cell
+instruction: Seat the GPU card in the PCIe nest, then drive the M3 screw to full depth.
+max_steps: 1
+trials: 20
+seed_base: 1000
+holdout_seed_base: 9000
+failure_modes: [card_not_seated, screw_not_seated, missed_grasp, jammed]
+success_rubric: robohack.tasks score() returns success=True.
+env_args:
+  cell: gpu_pcie_screw
+  randomize_m: 0.002
+contract_files:
+  - configs/cells/gpu_pcie_screw.yaml
+  - configs/physics.yaml
+  - configs/materials.yaml
+  - robohack/tasks/base.py
+  - robohack/tasks/__init__.py
+  - harness/src/enpire_aspire/envs/isaac_cell.py
+  - harness/src/enpire_aspire/safety.py

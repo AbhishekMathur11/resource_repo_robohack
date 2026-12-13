@@ -1,0 +1,22 @@
+# Isaac Lab cell from configs/cells/deutsch_connector.yaml. The policy is the phase program; the scene,
+# engagement rules, physics and score function are the environment and stay fixed.
+name: deutsch_connector
+env: isaac_cell
+instruction: Mate the Deutsch connector on the 25 degree keyway, then slide the wedge lock home.
+max_steps: 1
+trials: 20
+seed_base: 1000
+holdout_seed_base: 9000
+failure_modes: [connector_not_mated, wedge_not_locked, missed_grasp, jammed]
+success_rubric: robohack.tasks score() returns success=True.
+env_args:
+  cell: deutsch_connector
+  randomize_m: 0.002
+contract_files:
+  - configs/cells/deutsch_connector.yaml
+  - configs/physics.yaml
+  - configs/materials.yaml
+  - robohack/tasks/base.py
+  - robohack/tasks/__init__.py
+  - harness/src/enpire_aspire/envs/isaac_cell.py
+  - harness/src/enpire_aspire/safety.py
