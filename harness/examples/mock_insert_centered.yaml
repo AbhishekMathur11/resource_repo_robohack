@@ -1,0 +1,31 @@
+name: mock_insert/centered
+meta: {}
+phases:
+- name: reach_magazine
+  seconds: 2.0
+  ee_pos: [0.32, -0.26, 1.05]
+  ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+  gripper: 0.04
+- name: grasp_card
+  seconds: 1.4
+  ee_pos: [0.355, -0.26, 1.05]
+  ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+  gripper: 0.01
+  carry: [card]
+- name: carry_to_slot
+  seconds: 2.2
+  ee_pos: [0.68, 0.0, 1.05]
+  ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+  gripper: 0.01
+  carry: [card]
+- name: push_tongue
+  seconds: 2.4
+  ee_pos: [0.72, 0.0, 1.05]
+  ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+  gripper: 0.01
+  carry: [card]
+- name: release
+  seconds: 1.0
+  ee_pos: [0.70, 0.0, 1.08]
+  ee_quat: [0.0, -0.70710678, 0.0, 0.70710678]
+  gripper: 0.04

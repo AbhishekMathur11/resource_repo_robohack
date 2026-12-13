@@ -93,3 +93,16 @@ Physics defaults are in `configs/physics.yaml`: TGS, CCD, 16 to 64 position iter
 Edit the cell YAML and run again. The numbers that move a station from "reaches" to "seats" are `ee_pos`, `capture_m`, `hole_capture_m`, `contact_offset`, and the gap versus the part thickness. Tool frames are `offset_pos` / `offset_quat` in the end-effector body frame (`panda_hand` +Z toward the fingertips, `wrist_3_link` +Z out of the flange).
 
 Success for a cycle is printed as `score`. The checks live in `robohack/tasks/` and only read insertion depth, screw turns, and wedge travel.
+
+## Policy-improvement harness
+
+`harness/` wraps these cells (and the Robo-house YAM) in an ENPIRE-style reset → execute → verify →
+refine loop with an ASPIRE-style skill library. The cell YAML and the score functions in
+`robohack/tasks/` stay fixed. The harness edits only phase programs, which it stores under
+`harness/skills/`. See [harness/README.md](harness/README.md).
+
+```bash
+pip install -e . -e "./harness[dev,serve]"
+ea skills seed --task gpu_pcie_screw
+ea research --task gpu_pcie_screw --iterations 5 --trials 20
+```

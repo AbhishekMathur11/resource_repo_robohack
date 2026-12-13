@@ -1,0 +1,10 @@
+# CI stand-in for the YAM chunk interface: reach a goal pose with the left arm and close the gripper.
+name: mock_yam_reach
+env: mock_yam
+instruction: Move the left arm to the marked pose and close the gripper.
+max_steps: 20
+trials: 10
+failure_modes: [not_reached, gripper_open]
+contract_files:
+  - harness/src/enpire_aspire/envs/mock_yam.py
+  - harness/src/enpire_aspire/safety.py

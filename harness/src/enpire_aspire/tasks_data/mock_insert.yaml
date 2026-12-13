@@ -1,0 +1,14 @@
+# CI stand-in for a peg/card insertion cell. Kinematic only: it exercises the loop, not physics.
+name: mock_insert
+env: mock_cell
+instruction: Pick the card from the magazine and seat it in the slot.
+max_steps: 1
+trials: 30
+seed_base: 1000
+holdout_seed_base: 9000
+failure_modes: [missed_grasp, jammed, short]
+success_rubric: Card tongue is past the seat depth with lateral error under tolerance.
+contract_files:
+  - harness/src/enpire_aspire/envs/mock_cell.py
+  - harness/src/enpire_aspire/safety.py
+  - harness/src/enpire_aspire/tasks_data/mock_insert.yaml
